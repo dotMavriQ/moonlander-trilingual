@@ -5,6 +5,7 @@ Swedish and European Portuguese on a computer that uses the **Swedish keyboard l
 plus the small script I use to build and flash it from the command line.
 
 - **The layout in Oryx:** [dotMavriQ's Definitive Trilingual](https://configure.zsa.io/moonlander/layouts/bqPDD/latest/0)
+- **The write-up:** [My Moonlander is finally trilingual](https://dotmavriq.life/blog/moonlander-trilingual)
 
 ## What is here
 

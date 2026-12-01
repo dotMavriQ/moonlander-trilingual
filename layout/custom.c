@@ -59,6 +59,14 @@ static bool key_is(uint8_t row, uint8_t col, uint8_t layer, uint16_t keycode) {
     return keymap_key_to_keycode(layer, (keypos_t){.row = row, .col = col}) == keycode;
 }
 
+// A Shift key: plain Shift, or a tap/hold key whose hold is Shift (e.g. ' / Right Shift).
+static bool is_shift_key(uint8_t row, uint8_t col) {
+    uint16_t kc = keymap_key_to_keycode(0, (keypos_t){.row = row, .col = col});
+    if (kc == KC_LEFT_SHIFT || kc == KC_RIGHT_SHIFT) return true;
+    return IS_QK_MOD_TAP(kc) && (QK_MOD_TAP_GET_MODS(kc) & MOD_LSFT) &&
+           !(QK_MOD_TAP_GET_MODS(kc) & (MOD_LCTL | MOD_LALT | MOD_LGUI));
+}
+
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     if (rawhid_state.rgb_control) {
         return true; // Oryx/Keymapp live training owns the LEDs right now
@@ -83,8 +91,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 
             // 3. Caps Word indicator (keys found on Primary, so it follows the layout).
             if (is_caps_word_on() &&
-                (key_is(row, col, 0, CW_TOGG) || key_is(row, col, 0, KC_LEFT_SHIFT) ||
-                 key_is(row, col, 0, KC_RIGHT_SHIFT))) {
+                (key_is(row, col, 0, CW_TOGG) || is_shift_key(row, col))) {
                 rgb_matrix_set_color(led, CAPS_WORD_RGB);
             }
         }

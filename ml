@@ -94,11 +94,11 @@ cmd_flash() {
     say "Flashing $(readlink -f "$file")"
     say "Put the Moonlander in bootloader mode: hold Ö + press the top-right key (or the reset pin)."
     local i
-    for i in $(seq 120); do
+    for i in $(seq 360); do
         dfu-util -l 2>/dev/null | grep -qi "$DFU_ID" && break
         sleep 0.5
     done
-    dfu-util -l 2>/dev/null | grep -qi "$DFU_ID" || die "no keyboard in bootloader mode after 60 s"
+    dfu-util -l 2>/dev/null | grep -qi "$DFU_ID" || die "no keyboard in bootloader mode after 3 min"
     dfu-util -d "$DFU_ID" -a 0 -s 0x08000000:leave -D "$file"
     say "Done. The keyboard restarts by itself."
 }

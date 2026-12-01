@@ -7,9 +7,49 @@
 // 2. On every layer above Primary, keys that do nothing there (transparent)
 //    go dark, so only the keys that matter on that layer light up.
 // 3. Caps Word: the Caps Word key and both Shift keys glow red while it's on.
+// 4. AltGr + C = ç, AltGr + Shift + C = Ç (pt-PT cedilla). On the Swedish
+//    layout that's AltGr+, (dead cedilla) followed by c / C.
+// 5. ^ ~ ` on the Symbols layer come out straight away: Swedish makes them
+//    dead keys, so a space is sent after them. (´ on Primary stays dead, for é.)
 
 #include QMK_KEYBOARD_H
 #include "oryx.h"
+#include "keymap_swedish.h"
+
+static bool cedilla_down;
+
+static bool is_dead_symbol(uint16_t keycode) {
+    return keycode == SE_CIRC || keycode == SE_TILD || keycode == SE_GRV;
+}
+
+bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
+    // 4. Cedilla
+    if (keycode == KC_C) {
+        if (record->event.pressed && (get_mods() & MOD_BIT(KC_RIGHT_ALT))) {
+            uint8_t mods  = get_mods();
+            bool    shift = mods & MOD_MASK_SHIFT;
+            clear_mods();
+            tap_code16(RALT(KC_COMMA)); // dead cedilla on Swedish
+            tap_code16(shift ? S(KC_C) : KC_C);
+            set_mods(mods);
+            cedilla_down = true;
+            return false;
+        }
+        if (!record->event.pressed && cedilla_down) {
+            cedilla_down = false;
+            return false;
+        }
+    }
+    // 5. Dead-key symbols without the dead-key wait
+    if (is_dead_symbol(keycode)) {
+        if (record->event.pressed) {
+            tap_code16(keycode);
+            tap_code(KC_SPACE);
+        }
+        return false;
+    }
+    return true;
+}
 
 void set_layer_color(int layer); // defined by Oryx in keymap.c
 

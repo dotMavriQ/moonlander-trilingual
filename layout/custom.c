@@ -102,11 +102,20 @@ static bool is_shift_key(uint8_t row, uint8_t col) {
            !(QK_MOD_TAP_GET_MODS(kc) & (MOD_LCTL | MOD_LALT | MOD_LGUI));
 }
 
-bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
-    if (rawhid_state.rgb_control) {
-        return true; // Oryx/Keymapp live training owns the LEDs right now
-    }
+// Runs once per frame, after the whole frame is drawn: first Oryx's own hook
+// (rgb_matrix_indicators_user, which paints the layer colour on every key),
+// then our overlay on top of it. (The _advanced_ hook runs per chunk of LEDs,
+// and Oryx repaints all of them afterwards, which hid most of our colours.)
+static void overlay(uint8_t led_min, uint8_t led_max);
 
+bool rgb_matrix_indicators_kb(void) {
+    if (!rgb_matrix_indicators_user()) return false; // false = live training owns the LEDs
+    if (rawhid_state.rgb_control) return true;
+    overlay(0, RGB_MATRIX_LED_COUNT);
+    return true;
+}
+
+static void overlay(uint8_t led_min, uint8_t led_max) {
     uint8_t layer = get_highest_layer(layer_state);
 
     // 1. Draw the layer colour even when the EEPROM "layer colours off" flag is set.
@@ -139,5 +148,4 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
             }
         }
     }
-    return false;
 }

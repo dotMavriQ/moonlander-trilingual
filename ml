@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ml — Moonlander from the command line (Linear: DOT-35).
+# ml: the Moonlander from the command line.
 #   ml fetch          pull the latest Oryx revision → branch `oryx`, merge into `main`
 #   ml build          compile layout/ in QMK's container → out/<stamp>.bin + out/latest.bin
 #   ml flash [file]   wait for bootloader mode, then flash (default out/latest.bin)

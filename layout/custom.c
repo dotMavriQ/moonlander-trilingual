@@ -1,17 +1,17 @@
-// custom.c — QMK extras on top of the Oryx export (Linear: DOT-40).
+// custom.c: QMK code on top of the Oryx export, for what Oryx cannot do.
 // Lives only on branch `main`; `ml fetch` never touches this file.
 // Pulled in via `SRC += custom.c` in rules.mk.
 //
 // 1. Layer colours always on: even if "toggle layer colours" was ever pressed
-//    (that flag is stored in EEPROM), the Oryx layer colour is drawn anyway.
-// 3. Caps Word: the Caps Word key and both Shift keys glow red while it's on.
-// 4. AltGr + C = ç, AltGr + Shift + C = Ç (pt-PT cedilla). On the Swedish
-//    layout that's AltGr+, (dead cedilla) followed by c / C.
-//    AltGr + O = º (primeiro); AltGr + A = ª (primeira) is Swedish already.
-// 5. ^ ~ ` on the Symbols layer come out straight away: Swedish makes them
+//    (that flag is stored in EEPROM), the Oryx layer colours are drawn anyway.
+// 2. Caps Word: the Caps Word key and both Shift keys glow red while it is on.
+// 3. Portuguese (pt-PT) on the Swedish layout:
+//    AltGr + C = ç, AltGr + Shift + C = Ç (the Swedish layout's dead cedilla, AltGr + comma,
+//    followed by c / C). AltGr + O = º. AltGr + A = ª is in the Swedish layout already.
+// 4. ^ ~ ` on the Symbols layer come out straight away: the Swedish layout makes them
 //    dead keys, so a space is sent after them. (´ on Primary stays dead, for é.)
 //
-// Per-key colours (layer keys in their target colour, unused keys dark) are set
+// Per-key colours (layer keys in their target layer's colour, unused keys off) are set
 // in Oryx itself, so they show on the shared layout page.
 
 #include QMK_KEYBOARD_H
@@ -25,17 +25,17 @@ static bool is_dead_symbol(uint16_t keycode) {
 }
 
 bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
-    // 4. AltGr + C = ç / Ç, AltGr + O = º (AltGr + A = ª is already Swedish)
+    // 3. AltGr + C = ç / Ç, AltGr + O = º
     if (keycode == KC_C || keycode == KC_O) {
         if (record->event.pressed && (get_mods() & MOD_BIT(KC_RIGHT_ALT))) {
             uint8_t mods  = get_mods();
             bool    shift = mods & MOD_MASK_SHIFT;
             clear_mods();
             if (keycode == KC_C) {
-                tap_code16(RALT(KC_COMMA)); // dead cedilla on Swedish
+                tap_code16(RALT(KC_COMMA)); // dead cedilla on the Swedish layout
                 tap_code16(shift ? S(KC_C) : KC_C);
             } else {
-                tap_code16(RALT(S(KC_A))); // º on Swedish
+                tap_code16(RALT(S(KC_A))); // º on the Swedish layout
             }
             set_mods(mods);
             altgr_key_down = keycode;
@@ -46,7 +46,7 @@ bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
             return false;
         }
     }
-    // 5. Dead-key symbols without the dead-key wait
+    // 4. Dead-key symbols without the dead-key wait
     if (is_dead_symbol(keycode)) {
         if (record->event.pressed) {
             tap_code16(keycode);
@@ -99,7 +99,7 @@ static void overlay(uint8_t led_min, uint8_t led_max) {
             uint8_t led = g_led_config.matrix_co[row][col];
             if (led == NO_LED || led < led_min || led >= led_max) continue;
 
-            // 3. Caps Word indicator (keys found on Primary, so it follows the layout).
+            // 2. Caps Word indicator (keys found on Primary, so it follows the layout).
             if (is_caps_word_on() &&
                 (key_is(row, col, 0, CW_TOGG) || is_shift_key(row, col))) {
                 rgb_matrix_set_color(led, CAPS_WORD_RGB);
